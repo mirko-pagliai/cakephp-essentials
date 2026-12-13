@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
-"POT-Creation-Date: 2025-06-25 20:30+0200\n"
+"POT-Creation-Date: 2026-12-13 11:15+0100\n"
 "PO-Revision-Date: YYYY-mm-DD HH:MM+ZZZZ\n"
 "Last-Translator: NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
@@ -13,6 +13,18 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:27
+msgid "Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin."
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Http/Exception/InvalidTokenException.php:27
+msgid "Invalid token or request expired"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Http/Exception/IpAddressNotAllowedException.php:25
+msgid "IP address not allowed for this operation"
+msgstr ""
 
 #: ./home/mirko/Libs/Plugins/cakephp-essentials/src/ORM/Enum/UserStatus.php:55
 msgid "Active"
@@ -30,75 +42,103 @@ msgstr ""
 msgid "It requires administrator activation"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:37
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:52
 msgid "It must contain at least one capital character"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:55
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:70
 msgid "It must contain at least one numeric digit"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:73
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:88
 msgid "It must contain at least one lowercase character"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:91
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:106
+msgid "It must be a valid date or datetime"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:129
 msgid "It must begin with a capital letter"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:114
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:167
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:195
+msgid "It must be greater than `{0}`"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:225
 msgid "It must be greater than or equal to `{0}`"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:134
-msgid "It cannot contain any reserved words"
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:249
+msgid "It cannot contain spaces at the beginning or at the end"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:154
-msgid "It cannot be a future date"
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:284
+msgid "It cannot contain the reserved word `{0}`"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:174
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:308
 msgid "It cannot be a future datetime"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:194
-msgid "It cannot be a past date"
-msgstr ""
-
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:214
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:328
 msgid "It cannot be a past datetime"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:234
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:348
 msgid "It must be a valid person name"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:258
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:357
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:436
+msgid "It must be at least {0} characters long"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:363
+msgid "It must be at a maximum of {0} characters long"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:395
 msgid "It must be a valid slug"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:276
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:423
 msgid "It must be a valid title"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:311
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:427
+msgid "It must begin with a capital letter or a number"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:476
 msgid "It must contain at least one special character"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:92
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/BeautifierHelper.php:56
+msgctxt "from day to day"
+msgid "From {0} to {1}"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/BeautifierHelper.php:82
+msgctxt "from hour to hour"
+msgid "From {0} to {1}"
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:94
 msgid "Now"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:95
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:98
 msgid "Today"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:141
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:147
 msgid "Are you sure you want to delete this item?"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:195
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/View/Helper/FormHelper.php:202
 msgid "select an option"
 msgstr ""
 
@@ -110,11 +150,11 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/templates/element/paginator.php:37
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/templates/element/paginator.php:53
 msgid "Page {{page}} of {{pages}}"
 msgstr ""
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/templates/element/paginator.php:51
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/templates/element/paginator.php:68
 msgid "Page {{page}} of {{pages}}, showing {{current}} items out of {{count}} total"
 msgstr ""
 
