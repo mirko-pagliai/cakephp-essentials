@@ -5,6 +5,7 @@ namespace Cake\Essentials\Core;
 
 use Cake\Core\App;
 use Cake\Core\Plugin as CakePlugin;
+use Cake\Core\PluginInterface;
 
 /**
  * Plugin.
@@ -24,16 +25,23 @@ class Plugin extends CakePlugin
     {
         $pluginsPaths = App::path('plugins');
 
-        $plugins = [];
+        /**
+         * Gets all plugins, filtered by the application plugins path.
+         */
+        $plugins = array_filter(
+            array: iterator_to_array(static::getCollection()),
+            callback: static fn(PluginInterface $plugin): bool => array_any(
+                array: $pluginsPaths,
+                callback: static fn(string $path): bool => str_starts_with(
+                    haystack: $plugin->getPath(),
+                    needle: $path,
+                ),
+            ),
+        );
 
-        foreach (static::getCollection() as $plugin) {
-            $pluginPath = $plugin->getPath();
-
-            if (array_any($pluginsPaths, static fn(string $path): bool => str_starts_with($pluginPath, $path))) {
-                $plugins[$plugin->getName()] = $pluginPath;
-            }
-        }
-
-        return $plugins;
+        return array_combine(
+            keys: array_map(callback: static fn(PluginInterface $plugin): string => $plugin->getName(), array: $plugins),
+            values: array_map(callback: static fn(PluginInterface $plugin): string => $plugin->getPath(), array: $plugins),
+        );
     }
 }

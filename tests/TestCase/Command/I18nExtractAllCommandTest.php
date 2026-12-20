@@ -37,8 +37,6 @@ class I18nExtractAllCommandTest extends TestCase
     }
 
     /**
-     * Tests for the `execute()` method.
-     *
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
      */
     #[Test]
@@ -52,16 +50,17 @@ class I18nExtractAllCommandTest extends TestCase
 
         $command
             ->shouldReceive('executeCommand')
+            ->once()
             ->with(
                 I18nExtractCommand::class,
                 ['-q', '--extract-core=no', '--overwrite', '--exclude-plugins', '--merge=yes'],
                 Mockery::type(ConsoleIo::class),
             )
-            ->once()
             ->andReturn(CommandInterface::CODE_SUCCESS);
 
         $command
             ->shouldReceive('executeCommand')
+            ->once()
             ->with(
                 I18nExtractCommand::class,
                 Mockery::on(
@@ -75,7 +74,6 @@ class I18nExtractAllCommandTest extends TestCase
                 ),
                 Mockery::type(ConsoleIo::class),
             )
-            ->once()
             ->andReturnUsing(static function (string $class, array $args) use (&$output): ?int {
                 $output = substr((string)end($args), strlen('--output='));
 
@@ -84,8 +82,8 @@ class I18nExtractAllCommandTest extends TestCase
 
         $command
             ->shouldReceive('movePotFile')
-            ->with(Mockery::type('string'), 'TestPlugin', APP . 'plugins' . DS . 'TestPlugin' . DS)
             ->once()
+            ->with(Mockery::type('string'), 'TestPlugin', APP . 'plugins' . DS . 'TestPlugin' . DS)
             ->andReturnUsing(function (string $receivedOutput) use (&$output): void {
                 $this->assertSame($output, $receivedOutput);
             });
@@ -111,7 +109,10 @@ class I18nExtractAllCommandTest extends TestCase
         /** @var \Cake\Essentials\Command\I18nExtractAllCommand&\Mockery\MockInterface $command */
         $command = Mockery::mock(I18nExtractAllCommand::class . '[executeCommand,movePotFile]');
         $command->shouldAllowMockingProtectedMethods();
-        $command->shouldReceive('movePotFile')->once();
+
+        $command
+            ->shouldReceive('movePotFile')
+            ->once();
 
         $command
             ->shouldReceive('executeCommand')
