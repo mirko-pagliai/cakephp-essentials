@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Cake\Essentials\Test\TestCase\Core;
 
-use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Essentials\Core\Plugin;
 use Cake\TestSuite\TestCase;
@@ -23,24 +22,7 @@ class PluginTest extends TestCase
     {
         parent::setUp();
 
-        $pluginsPath = TMP . 'app' . DS . 'plugins' . DS;
-        Configure::write('App.paths.plugins', [$pluginsPath]);
-
-        $collection = Plugin::getCollection();
-        $collection->add(new BasePlugin(['name' => 'FooBar', 'path' => $pluginsPath . 'FooBar' . DS]));
-        $collection->add(new BasePlugin(['name' => 'Vendored', 'path' => TMP . 'app' . DS . 'vendor' . DS]));
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function tearDown(): void
-    {
-        Plugin::getCollection()->remove('FooBar');
-        Plugin::getCollection()->remove('Vendored');
-        Configure::delete('App.paths.plugins');
-
-        parent::tearDown();
+        $this->loadPlugins(['TestPlugin', 'Cake/Essentials']);
     }
 
     /**
@@ -49,7 +31,7 @@ class PluginTest extends TestCase
     #[Test]
     public function testAppPlugins(): void
     {
-        $this->assertSame(['FooBar' => TMP . 'app' . DS . 'plugins' . DS . 'FooBar' . DS], Plugin::appPlugins());
+        $this->assertSame(['TestPlugin' => APP . 'plugins' . DS . 'TestPlugin' . DS], Plugin::appPlugins());
     }
 
     /**

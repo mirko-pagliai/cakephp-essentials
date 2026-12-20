@@ -8,9 +8,6 @@ use Cake\Console\CommandInterface;
 use Cake\Console\ConsoleIo;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Console\TestSuite\StubConsoleOutput;
-use Cake\Core\BasePlugin;
-use Cake\Core\Configure;
-use Cake\Core\Plugin;
 use Cake\Essentials\Command\I18nExtractAllCommand;
 use Cake\TestSuite\TestCase;
 use Mockery;
@@ -33,24 +30,7 @@ class I18nExtractAllCommandTest extends TestCase
     {
         parent::setUp();
 
-        $pluginsPath = TMP . 'app' . DS . 'plugins' . DS;
-        Configure::write('App.paths.plugins', [$pluginsPath]);
-
-        $collection = Plugin::getCollection();
-        $collection->add(new BasePlugin(['name' => 'FooBar', 'path' => $pluginsPath . 'FooBar' . DS]));
-        $collection->add(new BasePlugin(['name' => 'Vendored', 'path' => TMP . 'app' . DS . 'vendor' . DS]));
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function tearDown(): void
-    {
-        Plugin::getCollection()->remove('FooBar');
-        Plugin::getCollection()->remove('Vendored');
-        Configure::delete('App.paths.plugins');
-
-        parent::tearDown();
+        $this->loadPlugins(['TestPlugin']);
     }
 
     /**
@@ -83,7 +63,7 @@ class I18nExtractAllCommandTest extends TestCase
                         '-q',
                         '--extract-core=no',
                         '--overwrite',
-                        '--plugin=FooBar',
+                        '--plugin=TestPlugin',
                         '--merge=no',
                     ] && str_starts_with(end($args), '--output='),
                 ),
@@ -127,7 +107,7 @@ class I18nExtractAllCommandTest extends TestCase
             ->shouldReceive('executeCommand')
             ->with(
                 I18nExtractCommand::class,
-                Mockery::on(static fn(array $args): bool => in_array('--plugin=FooBar', $args, true)),
+                Mockery::on(static fn(array $args): bool => in_array('--plugin=TestPlugin', $args, true)),
                 Mockery::type(ConsoleIo::class),
             )
             ->once()
