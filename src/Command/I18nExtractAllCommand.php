@@ -74,7 +74,7 @@ class I18nExtractAllCommand extends Command
      *
      * @param string $output Temporary directory the extractor wrote to
      * @param string $pluginName Plugin name
-     * @param string $pluginPath Plugin path, with the trailing directory separator
+     * @param string $pluginPath Plugin path, with or without the trailing directory separator
      * @return void
      */
     protected function movePotFile(string $output, string $pluginName, string $pluginPath): void

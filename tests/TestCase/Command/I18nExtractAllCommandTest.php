@@ -171,6 +171,8 @@ class I18nExtractAllCommandTest extends TestCase
     }
 
     /**
+     * Tests for the `movePotFile()` method.
+     *
      * @param array<string, mixed> $structure Virtual file system before the call
      * @param array<string, mixed> $expected Virtual file system after the call
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::movePotFile()
