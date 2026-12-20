@@ -76,6 +76,11 @@ class I18nExtractAllCommand extends Command
      */
     protected function movePotFile(string $output, string $pluginName, string $pluginPath): void
     {
+        // The directory does not exist if the extractor did not run
+        if (!is_dir($output)) {
+            return;
+        }
+
         $potFile = $output . DS . Inflector::underscore($pluginName) . '.pot';
         if (is_file($potFile)) {
             $localesPath = $pluginPath . 'resources' . DS . 'locales' . DS;
@@ -86,11 +91,10 @@ class I18nExtractAllCommand extends Command
             rename($potFile, $localesPath . basename($potFile));
         }
 
-        array_map(unlink(...), glob($output . DS . '*') ?: []);
-
-        // The directory does not exist if the extractor did not run
-        if (is_dir($output)) {
-            rmdir($output);
+        foreach (array_diff(scandir($output) ?: [], ['.', '..']) as $file) {
+            unlink($output . DS . $file);
         }
+
+        rmdir($output);
     }
 }

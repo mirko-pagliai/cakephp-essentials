@@ -11,7 +11,10 @@ use Cake\Console\TestSuite\StubConsoleOutput;
 use Cake\Essentials\Command\I18nExtractAllCommand;
 use Cake\TestSuite\TestCase;
 use Mockery;
+use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\visitor\vfsStreamStructureVisitor;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -135,5 +138,60 @@ class I18nExtractAllCommandTest extends TestCase
         $this->_exitCode = $command->run(argv: [], io: new ConsoleIo($this->_out, $this->_err));
 
         $this->assertExitError();
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>}>
+     */
+    public static function providerMovePotFile(): iterable
+    {
+        yield 'plugin without locales' => [
+            ['output' => ['test_plugin.pot' => 'new', 'default.pot' => 'other'], 'plugin' => []],
+            ['plugin' => ['resources' => ['locales' => ['test_plugin.pot' => 'new']]]],
+        ];
+
+        yield 'existing pot file is overwritten' => [
+            [
+                'output' => ['test_plugin.pot' => 'new'],
+                'plugin' => ['resources' => ['locales' => ['test_plugin.pot' => 'old']]],
+            ],
+            ['plugin' => ['resources' => ['locales' => ['test_plugin.pot' => 'new']]]],
+        ];
+
+        yield 'only files of other domains' => [
+            ['output' => ['default.pot' => 'x', 'schedules.pot' => 'y'], 'plugin' => []],
+            ['plugin' => []],
+        ];
+
+        yield 'output directory missing' => [
+            ['plugin' => []],
+            ['plugin' => []],
+        ];
+    }
+
+    /**
+     * Tests for the `movePotFile()` method.
+     *
+     * @param array<string, mixed> $structure Virtual file system before the call
+     * @param array<string, mixed> $expected Virtual file system after the call
+     * @link \Cake\Essentials\Command\I18nExtractAllCommand::movePotFile()
+     */
+    #[Test]
+    #[DataProvider('providerMovePotFile')]
+    public function testMovePotFile(array $structure, array $expected): void
+    {
+        vfsStream::setup('root', null, $structure);
+
+        $command = new class extends I18nExtractAllCommand {
+            public function movePotFile(string $output, string $pluginName, string $pluginPath): void
+            {
+                parent::movePotFile($output, $pluginName, $pluginPath);
+            }
+        };
+        $command->movePotFile(vfsStream::url('root/output'), 'TestPlugin', vfsStream::url('root/plugin') . DS);
+
+        $visitor = new vfsStreamStructureVisitor();
+        vfsStream::inspect($visitor);
+        $this->assertSame(['root' => $expected], $visitor->getStructure());
     }
 }
