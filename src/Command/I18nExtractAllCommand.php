@@ -10,6 +10,7 @@ use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Essentials\Core\Plugin;
 use Cake\Utility\Inflector;
+use function Cake\I18n\__d as __d;
 
 /**
  * Extracts the `.pot` files of the application and of all the plugins that live in the application plugins path.
@@ -46,34 +47,50 @@ class I18nExtractAllCommand extends Command
         ];
 
         foreach (Plugin::appPlugins() as $pluginName => $pluginPath) {
-            // The extractor writes one file for each domain, so it writes to a temporary directory
+            // The extractor writes one file for each domain, so it writes to a temporary directory that it creates
             $output = sys_get_temp_dir() . DS . uniqid('i18n_extract_', true);
-            mkdir($output, 0777, true);
 
             $results[] = $this->executeCommand(
                 I18nExtractCommand::class,
-                [...$commonArgs, "--plugin=$pluginName", '--merge=no', "--output=$output"],
+                [...$commonArgs, "--plugin={$pluginName}", '--merge=no', "--output={$output}"],
                 $io,
             ) ?? self::CODE_SUCCESS;
 
-            // Only the file of the plugin's own domain is kept
-            $potFile = $output . DS . Inflector::underscore($pluginName) . '.pot';
-            if (is_file($potFile)) {
-                $localesPath = $pluginPath . 'resources' . DS . 'locales' . DS;
-                if (!is_dir($localesPath)) {
-                    mkdir($localesPath, 0777, true);
-                }
-
-                rename($potFile, $localesPath . basename($potFile));
-            }
-
-            // Removes the files of the other domains and then the temporary directory
-            array_map(unlink(...), glob($output . DS . '*') ?: []);
-            rmdir($output);
+            $this->movePotFile($output, $pluginName, $pluginPath);
         }
 
         $failure = array_find($results, static fn(int $result): bool => $result !== self::CODE_SUCCESS);
 
         return $failure ?? self::CODE_SUCCESS;
+    }
+
+    /**
+     * Moves the `.pot` file of the plugin's own domain into the plugin locales and removes the temporary directory.
+     *
+     * The files of the other domains found in the temporary directory are discarded.
+     *
+     * @param string $output Temporary directory the extractor wrote to
+     * @param string $pluginName Plugin name
+     * @param string $pluginPath Plugin path, with the trailing directory separator
+     * @return void
+     */
+    protected function movePotFile(string $output, string $pluginName, string $pluginPath): void
+    {
+        $potFile = $output . DS . Inflector::underscore($pluginName) . '.pot';
+        if (is_file($potFile)) {
+            $localesPath = $pluginPath . 'resources' . DS . 'locales' . DS;
+            if (!is_dir($localesPath)) {
+                mkdir($localesPath, 0777, true);
+            }
+
+            rename($potFile, $localesPath . basename($potFile));
+        }
+
+        array_map(unlink(...), glob($output . DS . '*') ?: []);
+
+        // The directory does not exist if the extractor did not run
+        if (is_dir($output)) {
+            rmdir($output);
+        }
     }
 }

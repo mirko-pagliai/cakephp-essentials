@@ -41,8 +41,11 @@ class I18nExtractAllCommandTest extends TestCase
     #[Test]
     public function testExecute(): void
     {
+        $output = '';
+
         /** @var \Cake\Essentials\Command\I18nExtractAllCommand&\Mockery\MockInterface $command */
-        $command = Mockery::mock(I18nExtractAllCommand::class . '[executeCommand]');
+        $command = Mockery::mock(I18nExtractAllCommand::class . '[executeCommand,movePotFile]');
+        $command->shouldAllowMockingProtectedMethods();
 
         $command
             ->shouldReceive('executeCommand')
@@ -65,12 +68,24 @@ class I18nExtractAllCommandTest extends TestCase
                         '--overwrite',
                         '--plugin=TestPlugin',
                         '--merge=no',
-                    ] && str_starts_with(end($args), '--output='),
+                    ] && str_starts_with(end($args), '--output=' . sys_get_temp_dir()),
                 ),
                 Mockery::type(ConsoleIo::class),
             )
             ->once()
-            ->andReturnNull();
+            ->andReturnUsing(static function (string $class, array $args) use (&$output): ?int {
+                $output = substr((string)end($args), strlen('--output='));
+
+                return null;
+            });
+
+        $command
+            ->shouldReceive('movePotFile')
+            ->with(Mockery::type('string'), 'TestPlugin', APP . 'plugins' . DS . 'TestPlugin' . DS)
+            ->once()
+            ->andReturnUsing(function (string $receivedOutput) use (&$output): void {
+                $this->assertSame($output, $receivedOutput);
+            });
 
         $this->_out = new StubConsoleOutput();
         $this->_err = new StubConsoleOutput();
@@ -91,7 +106,9 @@ class I18nExtractAllCommandTest extends TestCase
     public function testExecuteOnFailure(int $appResult, int $pluginResult): void
     {
         /** @var \Cake\Essentials\Command\I18nExtractAllCommand&\Mockery\MockInterface $command */
-        $command = Mockery::mock(I18nExtractAllCommand::class . '[executeCommand]');
+        $command = Mockery::mock(I18nExtractAllCommand::class . '[executeCommand,movePotFile]');
+        $command->shouldAllowMockingProtectedMethods();
+        $command->shouldReceive('movePotFile')->once();
 
         $command
             ->shouldReceive('executeCommand')
