@@ -25,7 +25,8 @@
     "cakephp/mago-rules": "dev-main",
     "carthage-software/mago": "^1.60",
     "mockery/mockery": "^1.6",
-    "phpunit/phpunit": "^13.2"
+    "phpunit/phpunit": "^13.2",
+    "mikey179/vfsstream": "^1.6"
   },
   "autoload": {
     "psr-4": {
