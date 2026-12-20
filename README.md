@@ -12,6 +12,8 @@ Various classes and useful utilities for various CakePHP projects.
 * [Extends the View](#extends-the-view)
 * [Using Tooltips and Popovers](#using-tooltips-and-popovers)
 * [How to use Bake templates](#how-to-use-bake-templates)
+* [Extracting the translations](#extracting-the-translations)
+* [Plugin class](#plugin-class)
 
 
 ## Global functions
@@ -191,3 +193,20 @@ bin/cake bake template ServiceStops -t Cake/Essentials -f
 ```
 
 See also [CakePHP Bake 3.x Cookbook](https://book.cakephp.org/bake/3/development.html#creating-a-bake-theme).
+
+## Extracting the translations
+
+```bash
+bin/cake i18n_extract_all
+```
+
+Extracts the `.pot` files of the application and of all the plugins that live in the application plugins path.
+Each plugin keeps only the `.pot` file of its own domain (the underscored plugin name, for example `foo_bar.pot` for
+the `FooBar` plugin).
+
+## Plugin class
+
+`Cake\Essentials\Core\Plugin` extends the CakePHP `Plugin` class.
+
+`Plugin::appPlugins()` returns only the loaded plugins that are located in the application plugins path, ignoring the
+ones installed in `vendor`. The result is an array of paths, indexed by plugin name.
