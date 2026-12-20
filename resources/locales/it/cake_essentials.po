@@ -150,7 +150,19 @@ msgstr ""
 "Pagina {{page}} di {{pages}}, visualizzati {{current}} elementi su {{count}}"
 " totali"
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:27
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:28
 msgid "Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin."
 msgstr "Estrae i file `.pot` dell'applicazione e di tutti i suoi plugin, un file di dominio per ogni plugin."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:33
+msgid "Extracts the messages from the CakePHP core libraries."
+msgstr "Estrae i messaggi dalle librerie del core di CakePHP."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:38
+msgid "Merges all the application domains into the `default.pot` file (plugins are never merged)."
+msgstr "Unisce tutti i domini dell'applicazione nel file `default.pot` (i plugin non vengono mai uniti)."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:46
+msgid "Does not write the file locations for each extracted message."
+msgstr "Non scrive la posizione nei file di ogni messaggio estratto."
 

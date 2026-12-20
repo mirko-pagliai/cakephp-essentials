@@ -40,7 +40,16 @@ class I18nExtractAllCommandTest extends TestCase
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
      */
     #[Test]
-    public function testExecute(): void
+    #[TestWith([[], ['-q', '--extract-core=no', '--overwrite'], '--merge=yes'], 'default options')]
+    #[TestWith(
+        [
+            ['--extract-core=yes', '--no-location', '--merge=no'],
+            ['-q', '--extract-core=yes', '--overwrite', '--no-location'],
+            '--merge=no',
+        ],
+        'overridden options',
+    )]
+    public function testExecute(array $argv, array $commonArgs, string $appMerge): void
     {
         $output = '';
 
@@ -53,7 +62,7 @@ class I18nExtractAllCommandTest extends TestCase
             ->once()
             ->with(
                 I18nExtractCommand::class,
-                ['-q', '--extract-core=no', '--overwrite', '--exclude-plugins', '--merge=yes'],
+                [...$commonArgs, $appMerge],
                 Mockery::type(ConsoleIo::class),
             )
             ->andReturn(CommandInterface::CODE_SUCCESS);
@@ -65,9 +74,7 @@ class I18nExtractAllCommandTest extends TestCase
                 I18nExtractCommand::class,
                 Mockery::on(
                     static fn(array $args): bool => array_slice($args, 0, -1) === [
-                        '-q',
-                        '--extract-core=no',
-                        '--overwrite',
+                        ...$commonArgs,
                         '--plugin=TestPlugin',
                         '--merge=no',
                     ] && str_starts_with(end($args), '--output=' . sys_get_temp_dir()),
@@ -90,7 +97,7 @@ class I18nExtractAllCommandTest extends TestCase
 
         $this->_out = new StubConsoleOutput();
         $this->_err = new StubConsoleOutput();
-        $this->_exitCode = $command->run(argv: [], io: new ConsoleIo($this->_out, $this->_err));
+        $this->_exitCode = $command->run(argv: $argv, io: new ConsoleIo($this->_out, $this->_err));
 
         $this->assertExitSuccess();
         $this->assertErrorEmpty();
@@ -99,6 +106,9 @@ class I18nExtractAllCommandTest extends TestCase
     /**
      * Tests for the `execute()` method, when an executed command fails.
      *
+     * @param list<string> $argv Command line arguments
+     * @param list<string> $commonArgs Arguments expected for every extraction
+     * @param string $appMerge `--merge` argument expected for the application extraction
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
      */
     #[Test]
@@ -118,7 +128,7 @@ class I18nExtractAllCommandTest extends TestCase
             ->shouldReceive('executeCommand')
             ->with(
                 I18nExtractCommand::class,
-                Mockery::on(static fn(array $args): bool => in_array('--exclude-plugins', $args, true)),
+                Mockery::on(static fn(array $args): bool => !in_array('--plugin=TestPlugin', $args, true)),
                 Mockery::type(ConsoleIo::class),
             )
             ->once()

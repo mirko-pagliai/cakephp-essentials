@@ -14,8 +14,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:27
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:28
 msgid "Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin."
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:33
+msgid "Extracts the messages from the CakePHP core libraries."
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:38
+msgid "Merges all the application domains into the `default.pot` file (plugins are never merged)."
+msgstr ""
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:46
+msgid "Does not write the file locations for each extracted message."
 msgstr ""
 
 #: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Http/Exception/InvalidTokenException.php:27

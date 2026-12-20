@@ -204,6 +204,16 @@ Extracts the `.pot` files of the application and of all the plugins that live in
 Each plugin keeps only the `.pot` file of its own domain (the underscored plugin name, for example `foo_bar.pot` for
 the `FooBar` plugin).
 
+The extraction can be customized with these options:
+
+* `--extract-core=yes|no`: whether the messages of the CakePHP core libraries are also extracted (default: `no`);
+* `--merge=yes|no`: whether all the domains of the application are merged into the `default.pot` file (default: `yes`).
+  It applies only to the application, because each plugin always keeps its own domain file;
+* `--no-location`: does not write the file locations for each extracted message.
+
+The command always runs the extractor in quiet mode and overwrites the existing `.pot` files, so it never asks
+questions.
+
 ## Plugin class
 
 `Cake\Essentials\Core\Plugin` extends the CakePHP `Plugin` class.

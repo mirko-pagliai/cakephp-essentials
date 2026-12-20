@@ -24,10 +24,28 @@ class I18nExtractAllCommand extends Command
      */
     protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
-        return $parser->setDescription(__d(
-            'cake/essentials',
-            'Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin.',
-        ));
+        return $parser
+            ->setDescription(__d(
+                'cake/essentials',
+                'Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin.',
+            ))
+            ->addOption('extract-core', [
+                'help' => __d('cake/essentials', 'Extracts the messages from the CakePHP core libraries.'),
+                'choices' => ['yes', 'no'],
+                'default' => 'no',
+            ])
+            ->addOption('merge', [
+                'help' => __d(
+                    'cake/essentials',
+                    'Merges all the application domains into the `default.pot` file (plugins are never merged).',
+                ),
+                'choices' => ['yes', 'no'],
+                'default' => 'yes',
+            ])
+            ->addOption('no-location', [
+                'help' => __d('cake/essentials', 'Does not write the file locations for each extracted message.'),
+                'boolean' => true,
+            ]);
     }
 
     /**
@@ -36,12 +54,15 @@ class I18nExtractAllCommand extends Command
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
         // Quiet mode is also non-interactive, so the extraction never asks questions
-        $commonArgs = ['-q', '--extract-core=no', '--overwrite'];
+        $commonArgs = ['-q', '--extract-core=' . $args->getOption('extract-core'), '--overwrite'];
+        if ($args->getOption('no-location')) {
+            $commonArgs[] = '--no-location';
+        }
 
         $results = [
             $this->executeCommand(
                 command: I18nExtractCommand::class,
-                args: [...$commonArgs, '--exclude-plugins', '--merge=yes'],
+                args: [...$commonArgs, '--merge=' . $args->getOption('merge')],
                 io: $io,
             ) ?? self::CODE_SUCCESS,
         ];
