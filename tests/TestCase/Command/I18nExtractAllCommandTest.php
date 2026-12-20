@@ -37,18 +37,33 @@ class I18nExtractAllCommandTest extends TestCase
     }
 
     /**
-     * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
+     * @return iterable<string, array{list<string>, list<string>, string}>
      */
-    #[Test]
-    #[TestWith([[], ['-q', '--extract-core=no', '--overwrite'], '--merge=yes'], 'default options')]
-    #[TestWith(
-        [
+    public static function providerExecute(): iterable
+    {
+        yield 'default options' => [
+            [],
+            ['-q', '--extract-core=no', '--overwrite'],
+            '--merge=yes',
+        ];
+
+        yield 'overridden options' => [
             ['--extract-core=yes', '--no-location', '--merge=no'],
             ['-q', '--extract-core=yes', '--overwrite', '--no-location'],
             '--merge=no',
-        ],
-        'overridden options',
-    )]
+        ];
+    }
+
+    /**
+     * Tests for the `execute()` method.
+     *
+     * @param list<string> $argv Command line arguments
+     * @param list<string> $commonArgs Arguments expected for every extraction
+     * @param string $appMerge `--merge` argument expected for the application extraction
+     * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
+     */
+    #[Test]
+    #[DataProvider('providerExecute')]
     public function testExecute(array $argv, array $commonArgs, string $appMerge): void
     {
         $output = '';
@@ -106,9 +121,6 @@ class I18nExtractAllCommandTest extends TestCase
     /**
      * Tests for the `execute()` method, when an executed command fails.
      *
-     * @param list<string> $argv Command line arguments
-     * @param list<string> $commonArgs Arguments expected for every extraction
-     * @param string $appMerge `--merge` argument expected for the application extraction
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::execute()
      */
     #[Test]
