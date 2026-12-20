@@ -72,6 +72,10 @@ msgstr "Deve contenere almeno un numero"
 msgid "It must contain at least one lowercase character"
 msgstr "Deve contenere almeno una lettera minuscola"
 
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:106
+msgid "It must be a valid date or datetime"
+msgstr "Deve essere una data o una data e un orario validi"
+
 #: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:91
 msgid "It must begin with a capital letter"
 msgstr "Deve cominciare con una lettera maiuscola"
@@ -87,21 +91,9 @@ msgstr "Deve essere maggiore di `{0}`"
 msgid "It must be greater than or equal to `{0}`"
 msgstr "Deve essere maggiore o uguale a `{0}`"
 
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:134
-msgid "It cannot contain any reserved words"
-msgstr "Non può contenere alcuna parola riservata"
-
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:154
-msgid "It cannot be a future date"
-msgstr "Non può essere una data futura"
-
 #: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:174
 msgid "It cannot be a future datetime"
 msgstr "Non possono essere una data e un orario futuri"
-
-#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:194
-msgid "It cannot be a past date"
-msgstr "Non può essere una data passata"
 
 #: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Validation/Validator.php:214
 msgid "It cannot be a past datetime"
@@ -157,4 +149,20 @@ msgid ""
 msgstr ""
 "Pagina {{page}} di {{pages}}, visualizzati {{current}} elementi su {{count}}"
 " totali"
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:28
+msgid "Extracts the `.pot` files of the application and of all its plugins, one domain file for each plugin."
+msgstr "Estrae i file `.pot` dell'applicazione e di tutti i suoi plugin, un file di dominio per ogni plugin."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:33
+msgid "Extracts the messages from the CakePHP core libraries."
+msgstr "Estrae i messaggi dalle librerie del core di CakePHP."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:38
+msgid "Merges all the application domains into the `default.pot` file (plugins are never merged)."
+msgstr "Unisce tutti i domini dell'applicazione nel file `default.pot` (i plugin non vengono mai uniti)."
+
+#: ./home/mirko/Libs/Plugins/cakephp-essentials/src/Command/I18nExtractAllCommand.php:46
+msgid "Does not write the file locations for each extracted message."
+msgstr "Non scrive la posizione nei file di ogni messaggio estratto."
 

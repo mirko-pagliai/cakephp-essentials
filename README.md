@@ -12,6 +12,8 @@ Various classes and useful utilities for various CakePHP projects.
 * [Extends the View](#extends-the-view)
 * [Using Tooltips and Popovers](#using-tooltips-and-popovers)
 * [How to use Bake templates](#how-to-use-bake-templates)
+* [Extracting the translations](#extracting-the-translations)
+* [Plugin class](#plugin-class)
 
 
 ## Global functions
@@ -191,3 +193,30 @@ bin/cake bake template ServiceStops -t Cake/Essentials -f
 ```
 
 See also [CakePHP Bake 3.x Cookbook](https://book.cakephp.org/bake/3/development.html#creating-a-bake-theme).
+
+## Extracting the translations
+
+```bash
+bin/cake i18n_extract_all
+```
+
+Extracts the `.pot` files of the application and of all the plugins that live in the application plugins path.
+Each plugin keeps only the `.pot` file of its own domain (the underscored plugin name, for example `foo_bar.pot` for
+the `FooBar` plugin).
+
+The extraction can be customized with these options:
+
+* `--extract-core=yes|no`: whether the messages of the CakePHP core libraries are also extracted (default: `no`);
+* `--merge=yes|no`: whether all the domains of the application are merged into the `default.pot` file (default: `yes`).
+  It applies only to the application, because each plugin always keeps its own domain file;
+* `--no-location`: does not write the file locations for each extracted message.
+
+The command always runs the extractor in quiet mode and overwrites the existing `.pot` files, so it never asks
+questions.
+
+## Plugin class
+
+`Cake\Essentials\Core\Plugin` extends the CakePHP `Plugin` class.
+
+`Plugin::appPlugins()` returns only the loaded plugins that are located in the application plugins path, ignoring the
+ones installed in `vendor`. The result is an array of paths, indexed by plugin name.

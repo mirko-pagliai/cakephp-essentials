@@ -24,6 +24,7 @@
     "cakephp/cakephp-codesniffer": "^5.3.2",
     "cakephp/mago-rules": "dev-main",
     "carthage-software/mago": "^1.60",
+    "mikey179/vfsstream": "^1.6.12",
     "mockery/mockery": "^1.6",
     "phpunit/phpunit": "^13.2"
   },
@@ -39,7 +40,8 @@
   "autoload-dev": {
     "psr-4": {
       "App\\": "tests/test_app/TestApp",
-      "Cake\\Essentials\\Test\\": "tests"
+      "Cake\\Essentials\\Test\\": "tests",
+      "TestPlugin\\": "tests/test_app/plugins/TestPlugin/src"
     }
   },
   "scripts": {
