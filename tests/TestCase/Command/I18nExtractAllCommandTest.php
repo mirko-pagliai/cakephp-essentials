@@ -170,8 +170,6 @@ class I18nExtractAllCommandTest extends TestCase
     }
 
     /**
-     * Tests for the `movePotFile()` method.
-     *
      * @param array<string, mixed> $structure Virtual file system before the call
      * @param array<string, mixed> $expected Virtual file system after the call
      * @link \Cake\Essentials\Command\I18nExtractAllCommand::movePotFile()
@@ -188,7 +186,11 @@ class I18nExtractAllCommandTest extends TestCase
                 parent::movePotFile($output, $pluginName, $pluginPath);
             }
         };
-        $command->movePotFile(vfsStream::url('root/output'), 'TestPlugin', vfsStream::url('root/plugin') . DS);
+        $command->movePotFile(
+            output: vfsStream::url('root/output'),
+            pluginName: 'TestPlugin',
+            pluginPath: vfsStream::url('root/plugin'),
+        );
 
         $visitor = new vfsStreamStructureVisitor();
         vfsStream::inspect($visitor);

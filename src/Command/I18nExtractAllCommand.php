@@ -40,9 +40,9 @@ class I18nExtractAllCommand extends Command
 
         $results = [
             $this->executeCommand(
-                I18nExtractCommand::class,
-                [...$commonArgs, '--exclude-plugins', '--merge=yes'],
-                $io,
+                command: I18nExtractCommand::class,
+                args: [...$commonArgs, '--exclude-plugins', '--merge=yes'],
+                io: $io,
             ) ?? self::CODE_SUCCESS,
         ];
 
@@ -51,15 +51,18 @@ class I18nExtractAllCommand extends Command
             $output = sys_get_temp_dir() . DS . uniqid('i18n_extract_', true);
 
             $results[] = $this->executeCommand(
-                I18nExtractCommand::class,
-                [...$commonArgs, "--plugin={$pluginName}", '--merge=no', "--output={$output}"],
-                $io,
+                command: I18nExtractCommand::class,
+                args: [...$commonArgs, "--plugin={$pluginName}", '--merge=no', "--output={$output}"],
+                io: $io,
             ) ?? self::CODE_SUCCESS;
 
-            $this->movePotFile($output, $pluginName, $pluginPath);
+            $this->movePotFile(output: $output, pluginName: $pluginName, pluginPath: $pluginPath);
         }
 
-        $failure = array_find($results, static fn(int $result): bool => $result !== self::CODE_SUCCESS);
+        $failure = array_find(
+            array: $results,
+            callback: static fn(int $result): bool => $result !== self::CODE_SUCCESS,
+        );
 
         return $failure ?? self::CODE_SUCCESS;
     }
@@ -76,25 +79,27 @@ class I18nExtractAllCommand extends Command
      */
     protected function movePotFile(string $output, string $pluginName, string $pluginPath): void
     {
-        // The directory does not exist if the extractor did not run
         if (!is_dir($output)) {
             return;
         }
 
         $potFile = $output . DS . Inflector::underscore($pluginName) . '.pot';
         if (is_file($potFile)) {
-            $localesPath = $pluginPath . 'resources' . DS . 'locales' . DS;
+            $localesPath = rtrim($pluginPath, DS) . DS . 'resources' . DS . 'locales' . DS;
+
             if (!is_dir($localesPath)) {
                 mkdir($localesPath, 0777, true);
             }
 
-            rename($potFile, $localesPath . basename($potFile));
+            rename(from: $potFile, to: $localesPath . basename($potFile));
         }
 
-        foreach (array_diff(scandir($output) ?: [], ['.', '..']) as $file) {
-            unlink($output . DS . $file);
-        }
-
+        $files = array_diff(scandir($output) ?: [], ['.', '..']);
+        $files = array_map(
+            callback: static fn(string $file): string => $output . DS . $file,
+            array: $files,
+        );
+        array_map('unlink', $files);
         rmdir($output);
     }
 }
