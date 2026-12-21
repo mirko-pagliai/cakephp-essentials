@@ -81,15 +81,15 @@ $this->getRequest()->isAction('action', 'edit', 'delete')
 ````
 returns `true` if the current action is `edit` or `delete`, otherwise `false`.
 
-### Other "action detectors": is('add'), is('edit'), is('view'), is('index'), is('delete')
+### Other "action detectors": is('add'), is('edit'), is('view'), is('index')
 
 These are quick aliases for `is('action')` detectors.
 
 Example:
 ```php
-$this->getRequest()->is('delete')
+$this->getRequest()->is('edit')
 ```
-returns `true` if the current action is `delete`, otherwise `false`.
+returns `true` if the current action is `edit`, otherwise `false`.
 
 ### is('ip') detector
 

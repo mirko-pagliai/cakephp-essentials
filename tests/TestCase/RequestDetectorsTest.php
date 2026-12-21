@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Cake\Essentials\Test\TestCase;
 
 use Cake\Core\Configure;
+use Cake\Http\Exception\MethodNotAllowedException;
 use Cake\Http\ServerRequest;
 use Cake\TestSuite\TestCase;
 use Generator;
@@ -44,7 +45,7 @@ class RequestDetectorsTest extends TestCase
 
     public static function providerTestOtherActionDetectors(): Generator
     {
-        $allActions = ['add', 'edit', 'delete', 'index', 'view'];
+        $allActions = ['add', 'edit', 'index', 'view'];
 
         foreach ($allActions as $action) {
             yield [true, $action, $action];
@@ -69,6 +70,48 @@ class RequestDetectorsTest extends TestCase
     ): void {
         $Request = new ServerRequest(['params' => ['action' => $currentAction]]);
         $this->assertSame($expectedIsDetector, $Request->is($detectorAction));
+    }
+
+    /**
+     * Tests that `is('delete')` checks the HTTP method and not the current action.
+     *
+     * @param bool $expectedIsDelete Expected result of the detector
+     * @param string $method HTTP method of the request
+     * @param string $action Current action
+     * @return void
+     * @link src/request_detectors.php
+     */
+    #[Test]
+    #[TestWith([true, 'DELETE', 'delete'])]
+    #[TestWith([true, 'DELETE', 'remove'])]
+    #[TestWith([false, 'GET', 'delete'])]
+    #[TestWith([false, 'POST', 'delete'])]
+    public function testIsDeleteChecksHttpMethod(bool $expectedIsDelete, string $method, string $action): void
+    {
+        $Request = new ServerRequest([
+            'environment' => ['REQUEST_METHOD' => $method],
+            'params' => ['action' => $action],
+        ]);
+
+        $this->assertSame($expectedIsDelete, $Request->is('delete'));
+    }
+
+    /**
+     * Tests that a `GET` request to a `delete` action is rejected by `allowMethod()`.
+     *
+     * @return void
+     * @link src/request_detectors.php
+     */
+    #[Test]
+    public function testAllowMethodRejectsGetRequestOnDeleteAction(): void
+    {
+        $Request = new ServerRequest([
+            'environment' => ['REQUEST_METHOD' => 'GET'],
+            'params' => ['action' => 'delete'],
+        ]);
+
+        $this->expectException(MethodNotAllowedException::class);
+        $Request->allowMethod(['post', 'delete']);
     }
 
     #[Test]

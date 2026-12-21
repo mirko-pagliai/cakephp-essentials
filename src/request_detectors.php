@@ -34,18 +34,17 @@ ServerRequest::addDetector(
 );
 
 /**
- * Other "action detectors": `is('add')`, `is('edit')`, `is('view')`, `is('index')`, `is('delete')`.
+ * Other "action detectors": `is('add')`, `is('edit')`, `is('view')`, `is('index')`.
  *
  * These are quick aliases for `is('action')` detectors.
  *
  * Example:
  * <code>
- * $this->getRequest()->is('delete')
+ * $this->getRequest()->is('edit')
  * </code>
- * returns `true` if the current action is `delete`, otherwise `false`.
+ * returns `true` if the current action is `edit`, otherwise `false`.
  */
 ServerRequest::addDetector('add', static fn(ServerRequest $Request): bool => $Request->is(type: 'action', args: 'add'));
-ServerRequest::addDetector('delete', static fn(ServerRequest $Request): bool => $Request->is(type: 'action', args: 'delete'));
 ServerRequest::addDetector('edit', static fn(ServerRequest $Request): bool => $Request->is(type: 'action', args: 'edit'));
 ServerRequest::addDetector('index', static fn(ServerRequest $Request): bool => $Request->is(type: 'action', args: 'index'));
 ServerRequest::addDetector('view', static fn(ServerRequest $Request): bool => $Request->is(type: 'action', args: 'view'));
