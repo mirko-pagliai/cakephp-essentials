@@ -7,6 +7,7 @@ use Cake\Essentials\Database\Type\FlexibleDateTimeType;
 use Cake\TestSuite\TestCase;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -22,6 +23,7 @@ class FlexibleDateTimeTypeTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();

@@ -6,6 +6,7 @@ namespace Cake\Essentials\Test\TestCase\Core;
 use Cake\Core\Configure;
 use Cake\Essentials\Core\Plugin;
 use Cake\TestSuite\TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -18,6 +19,7 @@ class PluginTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public function setUp(): void
     {
         parent::setUp();

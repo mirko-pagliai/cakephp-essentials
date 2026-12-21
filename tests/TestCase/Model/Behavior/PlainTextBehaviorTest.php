@@ -10,6 +10,7 @@ use Cake\ORM\Table;
 use Cake\TestSuite\TestCase;
 use InvalidArgumentException;
 use Mockery;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -26,9 +27,11 @@ class PlainTextBehaviorTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Table = new class extends Table {
+            #[Override]
             public function getSchema(): TableSchemaInterface
             {
                 return new TableSchema('MyTable', ['text' => ['type' => 'string'], 'plain_text' => ['type' => 'string']]);

@@ -5,6 +5,7 @@ namespace Cake\Essentials\View\Helper;
 
 use BadMethodCallException;
 use Cake\View\Helper;
+use Override;
 use Stringable;
 
 /**
@@ -201,6 +202,7 @@ class DropdownHelper extends Helper implements Stringable
      *
      * @return string
      */
+    #[Override]
     public function __toString(): string
     {
         return $this->render();

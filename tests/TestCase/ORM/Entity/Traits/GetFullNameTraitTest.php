@@ -8,6 +8,7 @@ use Cake\Essentials\ORM\Entity\Traits\GetFullNameTrait;
 use Cake\Essentials\ORM\Entity\Traits\GetSetTrait;
 use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -23,6 +24,7 @@ class GetFullNameTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Person = new class extends Entity implements EntityWithGetSetInterface {

@@ -5,6 +5,7 @@ namespace Cake\Essentials\Test\TestCase;
 
 use Cake\Essentials\View\View;
 use Cake\TestSuite\TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -20,6 +21,7 @@ class ViewTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->View = new View();
