@@ -10,6 +10,7 @@ use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Essentials\Core\Plugin;
 use Cake\Utility\Inflector;
+use Override;
 use function Cake\I18n\__d as __d;
 
 /**
@@ -22,6 +23,7 @@ class I18nExtractAllCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         return $parser
@@ -51,6 +53,7 @@ class I18nExtractAllCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
         // Quiet mode is also non-interactive, so the extraction never asks questions

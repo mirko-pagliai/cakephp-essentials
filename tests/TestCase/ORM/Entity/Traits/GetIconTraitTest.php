@@ -7,6 +7,7 @@ use Cake\Essentials\ORM\Entity\EntityWithIconsInterface;
 use Cake\Essentials\ORM\Entity\Traits\GetIconTrait;
 use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -22,11 +23,13 @@ class GetIconTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Entity = new class extends Entity implements EntityWithIconsInterface {
             use GetIconTrait;
 
+            #[Override]
             public static function getStaticIcon(): string
             {
                 return 'house';
@@ -56,6 +59,7 @@ class GetIconTraitTest extends TestCase
         $Entity = new class extends Entity implements EntityWithIconsInterface {
             use GetIconTrait;
 
+            #[Override]
             public static function getStaticIcon(): array
             {
                 return [
@@ -77,6 +81,7 @@ class GetIconTraitTest extends TestCase
         $Entity = new class extends Entity implements EntityWithIconsInterface {
             use GetIconTrait;
 
+            #[Override]
             public static function getStaticIcon(): array
             {
                 return [
@@ -98,6 +103,7 @@ class GetIconTraitTest extends TestCase
         $Entity = new class extends Entity implements EntityWithIconsInterface {
             use GetIconTrait;
 
+            #[Override]
             public static function getStaticIcon(): array
             {
                 return [

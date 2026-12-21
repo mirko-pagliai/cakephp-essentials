@@ -8,6 +8,7 @@ use Cake\Essentials\Log\LogTrait;
 use Cake\Http\ServerRequest;
 use Cake\Routing\Router;
 use Cake\TestSuite\LogTestTrait;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +26,7 @@ class LogTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public function setUp(): void
     {
         parent::setUp();

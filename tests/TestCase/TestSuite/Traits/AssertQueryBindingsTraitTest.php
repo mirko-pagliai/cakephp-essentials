@@ -7,6 +7,7 @@ use Cake\Database\ValueBinder;
 use Cake\Essentials\TestSuite\Traits\AssertQueryBindingsTrait;
 use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
+use Override;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,6 +26,7 @@ class AssertQueryBindingsTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         self::$Query = new class extends SelectQuery {
@@ -35,6 +37,7 @@ class AssertQueryBindingsTraitTest extends TestCase
             /**
              * @inheritDoc
              */
+            #[Override]
             public function sql(?ValueBinder $binder = null): string
             {
                 return '';
@@ -90,6 +93,7 @@ class AssertQueryBindingsTraitTest extends TestCase
             /**
              * @inheritDoc
              */
+            #[Override]
             public function sql(?ValueBinder $binder = null): string
             {
                 $this->getValueBinder()->bind(':c0', 1, 'integer');

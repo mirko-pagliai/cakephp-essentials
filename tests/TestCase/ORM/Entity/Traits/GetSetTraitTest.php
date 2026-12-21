@@ -9,6 +9,7 @@ use Cake\Datasource\Exception\MissingPropertyException;
 use Cake\Essentials\ORM\Entity\Traits\GetSetTrait;
 use Cake\TestSuite\TestCase;
 use Mockery;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -24,6 +25,7 @@ class GetSetTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Entity = new EntityWithSomeVirtualFields();

@@ -8,6 +8,7 @@ use Cake\Essentials\ORM\Entity\Traits\UserStatusMethodsTrait;
 use Cake\Essentials\ORM\Enum\UserStatus;
 use Cake\TestSuite\TestCase;
 use Generator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,6 +24,7 @@ class UserStatusMethodsTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->User = new User();

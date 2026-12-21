@@ -9,6 +9,7 @@ use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Generator;
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,6 +26,7 @@ class HtmlHelperTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Html = new HtmlHelper(new View());

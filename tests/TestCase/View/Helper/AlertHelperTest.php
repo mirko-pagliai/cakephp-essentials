@@ -11,6 +11,7 @@ use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Generator;
 use Mockery;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,6 +32,7 @@ class AlertHelperTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public function setUp(): void
     {
         $View = new View();
