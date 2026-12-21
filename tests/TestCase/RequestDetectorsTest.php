@@ -7,6 +7,7 @@ use Cake\Core\Configure;
 use Cake\Http\ServerRequest;
 use Cake\TestSuite\TestCase;
 use Generator;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -21,6 +22,7 @@ class RequestDetectorsTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         Configure::write('trustedIpAddress', ['45.46.47.48', '192.168.0.100']);

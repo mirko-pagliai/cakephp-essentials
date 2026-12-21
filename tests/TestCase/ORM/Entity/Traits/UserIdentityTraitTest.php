@@ -10,6 +10,7 @@ use Cake\Essentials\ORM\Entity\UserIdentityInterface;
 use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
 use Mockery;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -29,6 +30,7 @@ class UserIdentityTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         /** @var \Mockery\MockInterface&\Authorization\AuthorizationServiceInterface $AuthorizationService */

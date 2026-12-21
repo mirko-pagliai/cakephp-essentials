@@ -13,6 +13,7 @@ use Cake\TestSuite\TestCase;
 use Mockery;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\visitor\vfsStreamStructureVisitor;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -29,6 +30,7 @@ class I18nExtractAllCommandTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public function setUp(): void
     {
         parent::setUp();
@@ -206,6 +208,7 @@ class I18nExtractAllCommandTest extends TestCase
         vfsStream::setup('root', null, $structure);
 
         $command = new class extends I18nExtractAllCommand {
+            #[Override]
             public function movePotFile(string $output, string $pluginName, string $pluginPath): void
             {
                 parent::movePotFile($output, $pluginName, $pluginPath);

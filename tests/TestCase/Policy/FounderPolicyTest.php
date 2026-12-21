@@ -7,6 +7,7 @@ use Cake\Essentials\ORM\Entity\UserInterface;
 use Cake\Essentials\Policy\FounderPolicy;
 use Cake\TestSuite\TestCase;
 use Mockery;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -22,6 +23,7 @@ class FounderPolicyTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Policy = new class extends FounderPolicy {

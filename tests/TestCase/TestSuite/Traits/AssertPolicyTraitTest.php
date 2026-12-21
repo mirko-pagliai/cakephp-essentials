@@ -10,6 +10,7 @@ use Authorization\Policy\Exception\MissingMethodException;
 use Authorization\Policy\OrmResolver;
 use Cake\Essentials\TestSuite\Traits\AssertPolicyTrait;
 use Error;
+use Override;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -33,6 +34,7 @@ class AssertPolicyTraitTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     public function setUp(): void
     {
         $this->Article = new Article();

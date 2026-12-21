@@ -7,6 +7,7 @@ use Cake\Essentials\View\Helper\TextHelper;
 use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Generator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,6 +24,7 @@ class TextHelperTest extends TestCase
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function setUp(): void
     {
         $this->Text = new TextHelper(new View());

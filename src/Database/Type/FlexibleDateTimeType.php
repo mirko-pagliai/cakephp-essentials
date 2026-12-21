@@ -5,6 +5,7 @@ namespace Cake\Essentials\Database\Type;
 
 use Cake\Database\Type\DateTimeType;
 use DateTimeInterface;
+use Override;
 
 /**
  * A custom DateTimeType that extends the base functionality to handle flexible input formats when marshaling data.
@@ -19,6 +20,7 @@ class FlexibleDateTimeType extends DateTimeType
      * @return \DateTimeInterface|null Returns a `DateTimeInterface` object if the conversion is successful or `null`
      *  if the value is invalid or empty.
      */
+    #[Override]
     public function marshal(mixed $value): ?DateTimeInterface
     {
         // Convert date to datetime
