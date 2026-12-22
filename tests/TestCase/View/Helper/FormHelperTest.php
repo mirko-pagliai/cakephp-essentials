@@ -83,7 +83,7 @@ class FormHelperTest extends TestCase
     public function testControlWithDateTypeAndDefaultAsNow(): void
     {
         $result = $this->Form->control(fieldName: 'myField', options: ['default' => 'now', 'type' => 'date']);
-        $this->assertMatchesRegularExpression('/value="\d{4}\-\d{2}\-\d{2}"/', $result);
+        $this->assertMatchesRegularExpression('/value="\d{4}-\d{2}-\d{2}"/', $result);
     }
 
     /**
@@ -93,7 +93,7 @@ class FormHelperTest extends TestCase
     public function testControlWithDatetimeTypeAndDefaultAsNow(): void
     {
         $result = $this->Form->control(fieldName: 'myField', options: ['default' => 'now', 'type' => 'datetime']);
-        $this->assertMatchesRegularExpression('/value="\d{4}\-\d{2}\-\d{2}T\d{2}:\d{2}:00"/', $result);
+        $this->assertMatchesRegularExpression('/value="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00"/', $result);
     }
 
     /**
