@@ -93,6 +93,8 @@ class BeautifierHelper extends Helper
     /**
      * Returns a nice representation of an IP address.
      *
+     * The IP address is escaped.
+     *
      * @param string $ipAddress The IP address to be displayed.
      * @param array<string, mixed> $options Additional options for customizing the display, including icon configuration.
      * @return string The rendered HTML string for the IP address.
@@ -106,7 +108,10 @@ class BeautifierHelper extends Helper
             $options['icon'] = $iconFromConfig + ['class' => 'small text-body-secondary'];
         }
 
-        return $this->Html->span($this->Html->code($ipAddress), $options);
+        return $this->Html->span(
+            text: $this->Html->code(text: $ipAddress, options: ['escape' => true]),
+            options: $options,
+        );
     }
 
     /**
@@ -172,6 +177,8 @@ class BeautifierHelper extends Helper
     /**
      * Returns the user agent, wrapped in a `code` tag and with icon.
      *
+     * The user agent is escaped.
+     *
      * @param string $userAgent The user agent string to parse and identify.
      * @param array<string, mixed> $options Additional options to customize the output.
      * @return string The formatted HTML span element representing the user agent.
@@ -197,6 +204,6 @@ class BeautifierHelper extends Helper
             $options['icon'] = $iconFromConfig + ['class' => 'me-1 small text-body-secondary'];
         }
 
-        return $this->Html->span($this->Html->code($userAgent), options: $options);
+        return $this->Html->span($this->Html->code($userAgent, ['escape' => true]), options: $options);
     }
 }
