@@ -265,7 +265,7 @@ class Validator extends CakeValidator
         ]);
 
         return $this->add(field: $field, name: 'noStartOrEndSpace', rule: $extra + [
-            'rule' => static fn(string $value): bool => $value === trim($value),
+            'rule' => static fn(mixed $value): bool => is_string($value) && $value === trim($value),
         ]);
     }
 
@@ -285,7 +285,11 @@ class Validator extends CakeValidator
         $extra = array_filter(['on' => $when]);
 
         return $this->add(field: $field, name: 'notContainsReservedWords', rule: $extra + [
-            'rule' => static function (string $value) use ($message): bool|string {
+            'rule' => static function (mixed $value) use ($message): bool|string {
+                if (!is_string($value)) {
+                    return false;
+                }
+
                 $result = preg_match(
                     pattern: '/(' . implode('|', array_map('preg_quote', self::RESERVED_WORDS)) . ')/i',
                     subject: $value,

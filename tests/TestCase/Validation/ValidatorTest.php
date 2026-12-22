@@ -350,6 +350,37 @@ class ValidatorTest extends TestCase
     }
 
     /**
+     * Tests that the string rules return a validation error, and do not throw an exception, when the value is not a
+     *  string.
+     *
+     * @param mixed $badValue
+     *
+     * @link \Cake\Essentials\Validation\Validator::noStartOrEndSpace()
+     * @link \Cake\Essentials\Validation\Validator::notContainsReservedWords()
+     * @link \Cake\Essentials\Validation\Validator::personName()
+     * @link \Cake\Essentials\Validation\Validator::title()
+     * @link \Cake\Essentials\Validation\Validator::validPassword()
+     */
+    #[Test]
+    #[TestWith([['text']])]
+    #[TestWith([5])]
+    #[TestWith([1.5])]
+    #[TestWith([true])]
+    public function testStringRulesWithNonStringValues(mixed $badValue): void
+    {
+        $fields = ['noStartOrEndSpace', 'notContainsReservedWords', 'personName', 'title', 'validPassword'];
+        $this->Validator
+            ->noStartOrEndSpace('noStartOrEndSpace')
+            ->notContainsReservedWords('notContainsReservedWords')
+            ->personName('personName')
+            ->title('title')
+            ->validPassword('validPassword');
+
+        $result = $this->Validator->validate(array_fill_keys($fields, $badValue));
+        $this->assertSame($fields, array_keys($result));
+    }
+
+    /**
      * @link \Cake\Essentials\Validation\Validator::noStartOrEndSpace()
      */
     #[Test]
