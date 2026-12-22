@@ -540,6 +540,46 @@ class HtmlHelperTest extends TestCase
     }
 
     /**
+     * Tests that `tag()` escapes only the text, not the icon, when the `escape` option is `true`.
+     *
+     * @param string $expectedTag
+     * @param array<string, mixed> $options
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::tag()
+     */
+    #[Test]
+    #[TestWith(['<span>&lt;b&gt;Text&lt;/b&gt;</span>', ['escape' => true]])]
+    #[TestWith(['<span><i class="bi bi-home"></i> &lt;b&gt;Text&lt;/b&gt;</span>', ['escape' => true, 'icon' => 'home']])]
+    #[TestWith(['<span><b>Text</b></span>', ['escape' => false]])]
+    #[TestWith(['<span><i class="bi bi-home"></i> <b>Text</b></span>', ['escape' => false, 'icon' => 'home']])]
+    #[TestWith(['<span><b>Text</b></span>'])]
+    public function testTagEscapesText(string $expectedTag, array $options = []): void
+    {
+        $result = $this->Html->tag(name: 'span', text: '<b>Text</b>', options: $options);
+        $this->assertSame($expectedTag, $result);
+    }
+
+    /**
+     * Tests that `button()` and the magic tag methods keep the icon when the `escape` option is `true`.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::button()
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::__call()
+     */
+    #[Test]
+    public function testButtonAndMagicTagsEscapeTextButKeepIcon(): void
+    {
+        $options = ['escape' => true, 'icon' => 'home'];
+
+        $result = $this->Html->button('<b>Text</b>', $options);
+        $this->assertSame('<button type="button" class="btn"><i class="bi bi-home"></i> &lt;b&gt;Text&lt;/b&gt;</button>', $result);
+
+        $result = $this->Html->span('<b>Text</b>', $options);
+        $this->assertSame('<span><i class="bi bi-home"></i> &lt;b&gt;Text&lt;/b&gt;</span>', $result);
+    }
+
+    /**
      * Tests that `tag()` with no text builds an empty element.
      *
      * @return void

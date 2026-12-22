@@ -282,4 +282,53 @@ class DropdownHelperTest extends TestCase
         $this->assertNotEmpty($result);
         $this->assertSame($result, $Copy->render());
     }
+
+    /**
+     * Tests that every kind of link, and the opening link, escape the title but keep the icon.
+     *
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::create()
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::link()
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::postLink()
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::deleteLink()
+     */
+    #[Test]
+    public function testLinksEscapeTitleAndKeepIcon(): void
+    {
+        $Dropdown = new DropdownHelper(new View());
+        $options = ['icon' => 'house'];
+
+        $Dropdown
+            ->create('<b>Title</b>', $options)
+            ->link('<b>Title</b>', '/url', $options)
+            ->postLink('<b>Title</b>', '/url', $options)
+            ->deleteLink('<b>Title</b>', '/url', $options);
+
+        $result = (string)$Dropdown;
+        $this->assertStringNotContainsString('<b>', $result);
+        $this->assertSame(4, substr_count($result, '<i class="bi bi-house"></i> &lt;b&gt;Title&lt;/b&gt;</a>'));
+    }
+
+    /**
+     * Tests that the links do not escape the title when the `escapeTitle` option is `false`.
+     *
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::link()
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::postLink()
+     * @link \Cake\Essentials\View\Helper\DropdownHelper::deleteLink()
+     */
+    #[Test]
+    public function testLinksWithoutEscapingTitle(): void
+    {
+        $Dropdown = new DropdownHelper(new View());
+        $options = ['icon' => 'house', 'escapeTitle' => false];
+
+        $Dropdown
+            ->create('Menu')
+            ->link('<b>Title</b>', '/url', $options)
+            ->postLink('<b>Title</b>', '/url', $options)
+            ->deleteLink('<b>Title</b>', '/url', $options);
+
+        $result = (string)$Dropdown;
+        $this->assertStringNotContainsString('&lt;', $result);
+        $this->assertSame(3, substr_count($result, '<i class="bi bi-house"></i> <b>Title</b></a>'));
+    }
 }

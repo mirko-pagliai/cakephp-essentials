@@ -257,4 +257,22 @@ class AlertHelperTest extends TestCase
             options: ['class' => 'custom-class'],
         );
     }
+
+    /**
+     * Tests that `link()` escapes the title but keeps the icon, unless the `escapeTitle` option is `false`.
+     *
+     * @param string $expected
+     * @param array<string, mixed> $options
+     *
+     * @link \Cake\Essentials\View\Helper\AlertHelper::link()
+     */
+    #[Test]
+    #[TestWith(['<i class="bi bi-house"></i> &lt;b&gt;Title&lt;/b&gt;</a>', ['icon' => 'house']])]
+    #[TestWith(['<i class="bi bi-house"></i> <b>Title</b></a>', ['icon' => 'house', 'escapeTitle' => false]])]
+    #[TestWith(['>&lt;b&gt;Title&lt;/b&gt;</a>'])]
+    public function testLinkEscapesTitleAndKeepsIcon(string $expected, array $options = []): void
+    {
+        $result = $this->Alert->link('<b>Title</b>', '/url', $options);
+        $this->assertStringContainsString($expected, $result);
+    }
 }
