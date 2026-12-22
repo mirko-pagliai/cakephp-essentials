@@ -78,6 +78,11 @@ class CollapsibleHelper extends Helper
             'role' => 'button',
         ];
 
+        if ($options['escapeTitle'] ?? $options['escape'] ?? true) {
+            $title = htmlspecialchars($title);
+        }
+        $options['escapeTitle'] = false;
+
         /**
          * Sets toggle icons.
          */

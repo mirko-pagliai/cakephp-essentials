@@ -333,10 +333,19 @@ class HtmlHelper extends BootstrapUIHtmlHelper
             throw new InvalidArgumentException('`$title` as array is not supported');
         }
 
+        $escapeAttributes = $options['escape'] ?? true;
+        $escapeTitle = $options['escapeTitle'] ?? $escapeAttributes;
+
+        $text = trim(strip_tags($title));
         $options += [
-            'escape' => false,
-            'title' => trim(strip_tags($title)) ?: null,
+            'title' => ($escapeAttributes && !$escapeTitle ? html_entity_decode($text, ENT_QUOTES | ENT_HTML5) : $text) ?: null,
         ];
+
+        // With a `null` URL, CakePHP uses the title as URL and escapes it on its own
+        if ($url !== null && $escapeTitle) {
+            $title = htmlspecialchars($title);
+        }
+        $options['escapeTitle'] = false;
 
         if (!empty($options['icon']) && !$this->hasAnyClass(classes: 'text-decoration-none', options: $options)) {
             $options = $this->addClass(options: $options, class: 'text-decoration-none');

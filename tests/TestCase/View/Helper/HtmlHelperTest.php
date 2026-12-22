@@ -341,6 +341,11 @@ class HtmlHelperTest extends TestCase
             '/path/to/image.png?k=v',
             ['tooltip' => 'My tooltip', 'alt' => false],
         ];
+
+        yield [
+            '<img src="https://example.com" class="img-fluid">',
+            'https://example.com',
+        ];
     }
 
     /**
@@ -359,21 +364,102 @@ class HtmlHelperTest extends TestCase
     }
 
     /**
+     * Tests that `link()` builds the link with its default options.
+     *
      * @param string $expectedLink
      * @param string $title
      * @param array<string, mixed> $options
+     * @return void
      *
      * @link \Cake\Essentials\View\Helper\HtmlHelper::link()
      */
     #[Test]
     #[TestWith(['<a href="#url" title="Title">Title</a>', 'Title'])]
-    #[TestWith(['<a href="#url" title="Title"><span>Title</span></a>', '<span>Title</span>'])]
+    #[TestWith(['<a href="#url" title="Title"><span>Title</span></a>', '<span>Title</span>', ['escapeTitle' => false]])]
     #[TestWith(['<a href="#url" title="Title" class="text-decoration-none"><i class="bi bi-home"></i> Title</a>', 'Title', ['icon' => 'home']])]
     #[TestWith(['<a href="#url" title="Attribute title">Title</a>', 'Title', ['title' => 'Attribute title']])]
     public function testLink(string $expectedLink, string $title, array $options = []): void
     {
         $result = $this->Html->link(title: $title, url: '#url', options: $options);
         $this->assertSame($expectedLink, $result);
+    }
+
+    /**
+     * Tests that `link()` escapes the title, with or without an icon.
+     *
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::link()
+     */
+    #[Test]
+    #[TestWith([[]])]
+    #[TestWith([['icon' => 'house']])]
+    #[TestWith([['escapeTitle' => true]])]
+    #[TestWith([['escape' => true]])]
+    public function testLinkEscapesTitle(array $options): void
+    {
+        $result = $this->Html->link(title: '<script>x</script>', url: '#url', options: $options);
+        $this->assertStringNotContainsString('<script>', $result);
+        $this->assertStringContainsString('&lt;script&gt;x&lt;/script&gt;</a>', $result);
+    }
+
+    /**
+     * Tests that `link()` keeps an HTML title, without escaping the `title` attribute twice.
+     *
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::link()
+     */
+    #[Test]
+    #[TestWith([['escapeTitle' => false]])]
+    #[TestWith([['escape' => false]])]
+    public function testLinkWithHtmlTitle(array $options): void
+    {
+        $result = $this->Html->link(title: '<em>A &amp; B</em>', url: '#url', options: $options);
+        $this->assertStringContainsString('title="A &amp; B"', $result);
+        $this->assertStringContainsString('<em>A &amp; B</em></a>', $result);
+        $this->assertStringNotContainsString('&amp;amp;', $result);
+    }
+
+    /**
+     * Tests that `link()` escapes the URL and the attributes.
+     *
+     * @param string $url
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::link()
+     */
+    #[Test]
+    #[TestWith(['/a"><script>'])]
+    #[TestWith(['#url', ['title' => '"><script>']])]
+    #[TestWith(['#url', ['data-value' => '"><script>']])]
+    #[TestWith(['#url', ['confirm' => '"><script>']])]
+    public function testLinkEscapesAttributes(string $url, array $options = []): void
+    {
+        $result = $this->Html->link(title: 'Title', url: $url, options: $options);
+        $this->assertStringNotContainsString('<script>', $result);
+    }
+
+    /**
+     * Tests that `link()` with no URL uses the title as URL, escaping it only once.
+     *
+     * @param string $expected
+     * @param string $title
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::link()
+     */
+    #[Test]
+    #[TestWith(['href="/a?x=1&amp;y=2"', '/a?x=1&y=2'])]
+    #[TestWith(['&lt;script&gt;</a>', '/a<script>'])]
+    public function testLinkWithoutUrl(string $expected, string $title): void
+    {
+        $result = $this->Html->link(title: $title);
+        $this->assertStringContainsString($expected, $result);
+        $this->assertStringNotContainsString('<script>', $result);
     }
 
     /**
@@ -451,5 +537,18 @@ class HtmlHelperTest extends TestCase
     {
         $result = $this->Html->tag(name: 'span', text: 'My text', options: $options);
         $this->assertSame($expectedTag, $result);
+    }
+
+    /**
+     * Tests that `tag()` with no text builds an empty element.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\HtmlHelper::tag()
+     */
+    #[Test]
+    public function testTagWithoutText(): void
+    {
+        $this->assertSame('<div></div>', $this->Html->tag('div'));
     }
 }

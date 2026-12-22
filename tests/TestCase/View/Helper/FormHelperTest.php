@@ -129,6 +129,25 @@ class FormHelperTest extends TestCase
     }
 
     /**
+     * Tests that `control()` escapes values and option texts by default.
+     *
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::control()
+     */
+    #[Test]
+    #[TestWith([['value' => '"><script>']])]
+    #[TestWith([['type' => 'textarea', 'value' => '</textarea><script>']])]
+    #[TestWith([['options' => ['a' => '</option><script>']]])]
+    public function testControlEscapesByDefault(array $options): void
+    {
+        $result = $this->Form->control(fieldName: 'myField', options: $options);
+        $this->assertStringNotContainsString('<script>', $result);
+        $this->assertStringContainsString('&lt;script&gt;', $result);
+    }
+
+    /**
      * Tests for the `control()` method with `date` type and `appendNowButton` option.
      *
      * @link \Cake\Essentials\View\Helper\FormHelper::control()
@@ -227,14 +246,198 @@ class FormHelperTest extends TestCase
     }
 
     /**
+     * Tests that `button()` escapes the title, unless the `escapeTitle` option is `false`.
+     *
+     * @param string $expectedTitle
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::button()
+     */
+    #[Test]
+    #[TestWith(['&lt;em&gt;A&lt;/em&gt;'])]
+    #[TestWith(['<i class="bi bi-home"></i> &lt;em&gt;A&lt;/em&gt;', ['icon' => 'home']])]
+    #[TestWith(['<em>A</em>', ['escapeTitle' => false]])]
+    #[TestWith(['<i class="bi bi-home"></i> <em>A</em>', ['icon' => 'home', 'escapeTitle' => false]])]
+    public function testButtonEscapesTitle(string $expectedTitle, array $options = []): void
+    {
+        $result = $this->Form->button(title: '<em>A</em>', options: $options);
+        $this->assertStringContainsString('>' . $expectedTitle . '</button>', $result);
+    }
+
+    /**
+     * Tests that `postLink()` and `deleteLink()` escape the title only once, also with an icon.
+     *
+     * @param string $method
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::deleteLink()
+     */
+    #[Test]
+    #[TestWith(['postLink'])]
+    #[TestWith(['deleteLink'])]
+    public function testPostLinksEscapeTitle(string $method): void
+    {
+        $result = $this->Form->{$method}('A & <script>', '/a', ['icon' => 'home']);
+        $this->assertStringNotContainsString('<script>', $result);
+        $this->assertStringNotContainsString('&amp;amp;', $result);
+        $this->assertStringContainsString('<i class="bi bi-home"></i> A &amp; &lt;script&gt;</a>', $result);
+    }
+
+    /**
+     * Tests that `postLink()` keeps an HTML title when the `escapeTitle` option is `false`.
+     *
+     * @return void
+     *
+     * @link \Cake\View\Helper\FormHelper::postLink()
+     */
+    #[Test]
+    public function testPostLinkWithHtmlTitle(): void
+    {
+        $result = $this->Form->postLink(title: '<em>A</em>', url: '/a', options: ['escapeTitle' => false]);
+        $this->assertStringContainsString('<em>A</em></a>', $result);
+    }
+
+    /**
+     * Tests that `control()` adds the icon to the label, for every kind of input.
+     *
+     * @param string $expectedText
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::control()
+     */
+    #[Test]
+    #[TestWith(['My Field', []])]
+    #[TestWith(['My Field', ['type' => 'textarea']])]
+    #[TestWith(['My Field', ['type' => 'select', 'options' => ['a' => 'A']]])]
+    #[TestWith(['My Field', ['type' => 'checkbox']])]
+    #[TestWith(['My Field', ['type' => 'switch']])]
+    #[TestWith(['My Field', ['type' => 'radio', 'options' => ['a' => 'A']]])]
+    #[TestWith(['My Field', ['type' => 'date', 'appendNowButton' => true]])]
+    #[TestWith(['Custom', ['label' => 'Custom']])]
+    #[TestWith(['Custom', ['label' => ['text' => 'Custom']]])]
+    public function testControlWithIcon(string $expectedText, array $options): void
+    {
+        $result = $this->Form->control(fieldName: 'myField', options: ['icon' => 'person'] + $options);
+        $this->assertStringContainsString('<i class="bi bi-person"></i> ' . $expectedText . '</label>', $result);
+        $this->assertStringNotContainsString(' icon="', $result);
+    }
+
+    /**
+     * Tests that `control()` accepts the icon as array and as option of the label.
+     *
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::control()
+     */
+    #[Test]
+    #[TestWith([['icon' => ['name' => 'person', 'class' => 'fs-5']]])]
+    #[TestWith([['label' => ['icon' => ['name' => 'person', 'class' => 'fs-5']]]])]
+    public function testControlWithIconAsArrayOrLabelOption(array $options): void
+    {
+        $result = $this->Form->control(fieldName: 'myField', options: $options);
+        $this->assertStringContainsString('<i class="fs-5 bi bi-person"></i> My Field</label>', $result);
+    }
+
+    /**
+     * Tests that, with a nested input, the icon is placed between the input and the text.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::label()
+     */
+    #[Test]
+    public function testControlWithIconAndNestedInput(): void
+    {
+        $result = $this->Form->control(fieldName: 'myField', options: ['icon' => 'person', 'nestedInput' => true, 'type' => 'checkbox']);
+        $this->assertMatchesRegularExpression('/<input type="checkbox"[^>]*><i class="bi bi-person"><\/i> My Field<\/label>/', $result);
+    }
+
+    /**
+     * Tests that the label text and attributes are still escaped when there is an icon.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::label()
+     */
+    #[Test]
+    public function testControlWithIconEscapesLabel(): void
+    {
+        $label = ['text' => '<script>', 'title' => '"><script>'];
+        $result = $this->Form->control(fieldName: 'myField', options: ['icon' => 'person'] + compact('label'));
+        $this->assertStringContainsString('<i class="bi bi-person"></i> &lt;script&gt;</label>', $result);
+        $this->assertStringNotContainsString('<script>', $result);
+    }
+
+    /**
+     * Tests that the icon is ignored when there is no label.
+     *
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::control()
+     */
+    #[Test]
+    #[TestWith([['label' => false]])]
+    #[TestWith([['type' => 'checkbox', 'label' => false]])]
+    #[TestWith([['type' => 'hidden']])]
+    public function testControlWithIconAndNoLabel(array $options): void
+    {
+        $result = $this->Form->control(fieldName: 'myField', options: ['icon' => 'person'] + $options);
+        $this->assertStringNotContainsString('bi-person', $result);
+        $this->assertStringNotContainsString(' icon="', $result);
+    }
+
+    /**
+     * Tests that, for the `button` type, the icon is added to the button and not to the label.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::control()
+     */
+    #[Test]
+    public function testControlWithIconAndButtonType(): void
+    {
+        $result = $this->Form->control(fieldName: 'save', options: ['icon' => 'house', 'type' => 'button']);
+        $this->assertStringContainsString('<i class="bi bi-house"></i> save</button>', $result);
+        $this->assertStringContainsString('<label class="form-label" for="save">Save</label>', $result);
+    }
+
+    /**
+     * Tests that `label()` supports the `icon` option and does not add the icon to the following labels.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FormHelper::label()
+     */
+    #[Test]
+    public function testLabelWithIcon(): void
+    {
+        $result = $this->Form->label(fieldName: 'myField', options: ['icon' => 'person']);
+        $this->assertSame('<label for="myfield"><i class="bi bi-person"></i> My Field</label>', $result);
+
+        $result = $this->Form->label(fieldName: 'myField');
+        $this->assertSame('<label for="myfield">My Field</label>', $result);
+    }
+
+    /**
+     * Tests that `radio()` escapes the labels, unless the `escape` option is `false`.
+     *
+     * @param string $expectedLabel
+     * @param array<string, mixed> $attributes
+     * @return void
+     *
      * @link \Cake\Essentials\View\Helper\FormHelper::radio()
      */
     #[Test]
-    public function testRadio(): void
+    #[TestWith(['&lt;em&gt;First&lt;/em&gt;'])]
+    #[TestWith(['<em>First</em>', ['escape' => false]])]
+    public function testRadio(string $expectedLabel, array $attributes = []): void
     {
-        $result = $this->Form->radio(fieldName: 'myField', options: ['first' => '<em>First</em>', 'second' => '<strong>Second</strong>']);
-        $this->assertStringContainsString('<label class="form-check-label" for="myfield-first"><em>First</em></label>', $result);
-        $this->assertStringContainsString('<label class="form-check-label" for="myfield-second"><strong>Second</strong></label>', $result);
+        $result = $this->Form->radio(fieldName: 'myField', options: ['first' => '<em>First</em>'], attributes: $attributes);
+        $this->assertStringContainsString('<label class="form-check-label" for="myfield-first">' . $expectedLabel . '</label>', $result);
     }
 
     /**

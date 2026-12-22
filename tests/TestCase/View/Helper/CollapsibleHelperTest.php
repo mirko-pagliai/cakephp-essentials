@@ -81,6 +81,26 @@ class CollapsibleHelperTest extends TestCase
     }
 
     /**
+     * Tests that `link()` escapes the title, keeping the toggle icons.
+     *
+     * @param string $expectedTitle
+     * @param array<string, mixed> $options
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\CollapsibleHelper::link()
+     */
+    #[Test]
+    #[TestWith(['&lt;em&gt;A &amp; B&lt;/em&gt;'])]
+    #[TestWith(['<em>A & B</em>', ['escapeTitle' => false]])]
+    #[TestWith(['<em>A & B</em>', ['escape' => false]])]
+    public function testLinkEscapesTitle(string $expectedTitle, array $options = []): void
+    {
+        $result = $this->Collapsible->link(title: '<em>A & B</em>', options: $options);
+        $this->assertStringContainsString('>' . $expectedTitle . '<span class="d-print-none toggle-icon"', $result);
+        $this->assertStringNotContainsString('&amp;amp;', $result);
+    }
+
+    /**
      * @link \Cake\Essentials\View\Helper\CollapsibleHelper::link()
      */
     #[Test]

@@ -33,8 +33,13 @@ class FormHelper extends BootstrapUIFormHelper
     {
         $options += [
             'class' => isset($options['type']) && $options['type'] === 'submit' ? 'btn btn-success' : 'btn btn-primary',
-            'escapeTitle' => false,
+            'escapeTitle' => true,
         ];
+
+        if ($options['escapeTitle']) {
+            $title = htmlspecialchars($title);
+        }
+        $options['escapeTitle'] = false;
 
         [$title, $options] = $this->Html->addIconToTitle(title: $title, options: $options);
 
@@ -49,7 +54,8 @@ class FormHelper extends BootstrapUIFormHelper
      * - adds support for the `datetime` type with the `default` option as the `now` string;
      * - adds `switch` type.
      * - adds support for the `date`/`datetime` types with the `appendNowButton` boolean option;
-     * - adds support for `help` option (also) as string array.
+     * - adds support for `help` option (also) as string array;
+     * - adds support for the `icon` option, which adds an icon to the label.
      */
     #[Override]
     public function control(string $fieldName, array $options = []): string
@@ -57,7 +63,6 @@ class FormHelper extends BootstrapUIFormHelper
         $options += [
             'appendNowButton' => false,
             'default' => null,
-            'escape' => false,
             'templates' => [],
             'type' => null,
         ];
@@ -78,6 +83,17 @@ class FormHelper extends BootstrapUIFormHelper
              * @see https://getbootstrap.com/docs/5.3/forms/checks-radios/#switches
              */
             $options = ['type' => 'checkbox', 'switch' => true] + $options;
+        }
+
+        /**
+         * Support for the "icon" option. For the `button` type, the icon belongs to the button.
+         */
+        if ($type !== 'button' && !empty($options['icon'])) {
+            $label = $options['label'] ?? [];
+            if ($label !== false) {
+                $options['label'] = ['icon' => $options['icon']] + (is_array($label) ? $label : ['text' => $label]);
+            }
+            unset($options['icon']);
         }
 
         /**
@@ -162,28 +178,35 @@ class FormHelper extends BootstrapUIFormHelper
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
+     *
+     * Unlike the original method, it supports the `icon` option.
      */
     #[Override]
-    public function postLink(string $title, array|string|null $url = null, array $options = []): string
+    public function label(string $fieldName, ?string $text = null, array $options = []): string
     {
-        if (!empty($options['icon'])) {
-            $options = $this->addClass(options: $options, class: 'text-decoration-none');
+        $icon = $this->Html->buildIcon($options);
+        unset($options['icon']);
+
+        if ($icon === '') {
+            return parent::label(fieldName: $fieldName, text: $text, options: $options);
         }
-        [$title, $options] = $this->Html->addIconToTitle($title, $options);
 
-        return parent::postLink($title, $url, $options);
-    }
+        /**
+         * The icon is added to the templates, so that the text and the attributes are still escaped as usual
+         */
+        $templater = $this->templater();
+        $templater->push();
+        foreach (['label', 'nestingLabel'] as $name) {
+            $template = $templater->get($name);
+            assert(is_string($template));
+            $templater->add([$name => str_replace('{{text}}', $icon . ' {{text}}', $template)]);
+        }
 
-    /**
-     * @inheritDoc
-     */
-    #[Override]
-    public function radio(string $fieldName, iterable $options = [], array $attributes = []): string
-    {
-        $attributes += ['escape' => false];
+        $label = parent::label(fieldName: $fieldName, text: $text, options: $options);
+        $templater->pop();
 
-        return parent::radio(fieldName: $fieldName, options: $options, attributes: $attributes);
+        return $label;
     }
 
     /**
