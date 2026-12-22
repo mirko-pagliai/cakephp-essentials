@@ -23,7 +23,7 @@ trait LogTrait
     /**
      * Logs a message with a specified level and context.
      *
-     * @param \Stringable|string $message The message to log. If the request has a client IP, the message is prefixed with the IP.
+     * @param \Stringable|string $message The message to log. If there is a request with a client IP, the message is prefixed with the IP.
      * @param string|int $level The log level. Defaults to LogLevel::ERROR.
      * @param array<string, mixed>|string $context Additional context for the log message.
      * @return bool Returns true on successful logging, false otherwise.
@@ -31,13 +31,14 @@ trait LogTrait
     public function log(Stringable|string $message, string|int $level = LogLevel::ERROR, array|string $context = []): bool
     {
         /**
-         * @var \Cake\Http\ServerRequest $request
+         * @var \Cake\Http\ServerRequest|null $request
          * @phpstan-ignore function.alreadyNarrowedType, function.impossibleType
          */
         $request = method_exists($this, 'getRequest') ? $this->getRequest() : Router::getRequest();
+        $clientIp = $request?->clientIp();
 
         return $this->_log(
-            message: $request->clientIp() ? $request->clientIp() . ' - ' . $message : $message,
+            message: $clientIp ? "{$clientIp} - {$message}" : $message,
             level: $level,
             context: $context,
         );

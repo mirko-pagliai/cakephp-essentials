@@ -91,4 +91,30 @@ class LogTraitTest extends TestCase
 
         $this->assertLogMessage(level: 'error', expectedMessage: 'Some log text...');
     }
+
+    /**
+     * Tests for the `log()` method when the `getRequest()` method returns `null`, as it happens in the CLI.
+     *
+     * @link \Cake\Essentials\Log\LogTrait::log()
+     */
+    #[Test]
+    public function testLogWithNoRequest(): void
+    {
+        $Instance = new class () {
+            use LogTrait;
+
+            /**
+             * Returns no request.
+             *
+             * @return null
+             */
+            public function getRequest(): null
+            {
+                return null;
+            }
+        };
+        $Instance->log('Some log text...');
+
+        $this->assertLogMessage(level: 'error', expectedMessage: 'Some log text...');
+    }
 }
