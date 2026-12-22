@@ -45,8 +45,16 @@
     }
   },
   "scripts": {
-    "test": "vendor/bin/phpunit --colors=always",
-    "coverage": "XDEBUG_MODE=coverage phpunit --coverage-html=coverage"
+    "coverage": "XDEBUG_MODE=coverage phpunit --coverage-html=coverage",
+    "analyze": [
+        "@cs-check",
+        "@stan",
+        "@mago-lint"
+    ],
+    "cs-check": "phpcs --colors -p",
+    "mago-lint": "mago lint --minimum-fail-level=note",
+    "stan": "phpstan analyse",
+    "test": "phpunit --colors=always"
   },
   "config": {
     "allow-plugins": {
