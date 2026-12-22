@@ -31,6 +31,8 @@ class FlashHelper extends Helper
     /**
      * Renders the message set in FlashComponent::set().
      *
+     * The message is escaped, unless the `escape` option of `FlashComponent::set()` is `false`.
+     *
      * @param string $key The [Flash.]key you are rendering in the view
      * @param array<string, mixed> $options Additional options to use for the creation of this flash message. Supports
      *  the `params` and `element` keys that are used in the helper
@@ -69,7 +71,11 @@ class FlashHelper extends Helper
             //Adds class to exclude flash messages when printing
             $message['params'] = $this->addClass(options: $message['params'], class: 'd-print-none');
 
-            $out .= $this->Alert->alert(type: $type, text: $message['message'], options: $message['params']);
+            $escape = $message['params']['escape'] ?? true;
+            unset($message['params']['escape']);
+            $text = $escape === false ? $message['message'] : htmlspecialchars($message['message']);
+
+            $out .= $this->Alert->alert(type: $type, text: $text, options: $message['params']);
         }
 
         return $out;

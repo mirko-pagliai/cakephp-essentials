@@ -66,6 +66,56 @@ class FlashHelperTest extends TestCase
     }
 
     /**
+     * Tests that `render()` escapes the message, unless the `escape` param is `false`.
+     *
+     * @param string $expectedText
+     * @param array<string, mixed> $params
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FlashHelper::render()
+     */
+    #[Test]
+    #[TestWith(['&lt;script&gt;x()&lt;/script&gt; &amp; &quot;q&quot;', []])]
+    #[TestWith(['&lt;script&gt;x()&lt;/script&gt; &amp; &quot;q&quot;', ['escape' => true]])]
+    #[TestWith(['<script>x()</script> & "q"', ['escape' => false]])]
+    public function testRenderEscapesMessage(string $expectedText, array $params): void
+    {
+        $this->Flash->getView()->getRequest()->getSession()->write('Flash', [
+            'flash' => [
+                'message' => '<script>x()</script> & "q"',
+                'key' => 'flash',
+                'element' => 'flash/success',
+                'params' => $params,
+            ],
+        ]);
+        $result = $this->Flash->render();
+        $this->assertStringContainsString('<div class="alert-text">' . $expectedText . '</div></div>', (string)$result);
+        $this->assertStringStartsWith('<div class="d-print-none alert alert-success', (string)$result);
+        $this->assertStringNotContainsString('escape=', (string)$result);
+    }
+
+    /**
+     * Tests that `render()` escapes every message of the stack.
+     *
+     * @return void
+     *
+     * @link \Cake\Essentials\View\Helper\FlashHelper::render()
+     */
+    #[Test]
+    public function testRenderEscapesEveryMessageOfTheStack(): void
+    {
+        $message = ['key' => 'flash', 'element' => 'flash/error', 'params' => []];
+        $this->Flash->getView()->getRequest()->getSession()->write('Flash', [
+            'flash' => [['message' => '<b>First</b>'] + $message, ['message' => '<i>Second</i>'] + $message],
+        ]);
+        $result = (string)$this->Flash->render();
+        $this->assertStringContainsString('&lt;b&gt;First&lt;/b&gt;', $result);
+        $this->assertStringContainsString('&lt;i&gt;Second&lt;/i&gt;', $result);
+        $this->assertStringNotContainsString('<b>', $result);
+        $this->assertStringNotContainsString('<i>', $result);
+    }
+
+    /**
      * @link \Cake\Essentials\View\Helper\FlashHelper::render()
      */
     #[Test]
