@@ -52,7 +52,11 @@ class Validator extends CakeValidator
             'message' => $message ?: __d('cake/essentials', 'It must contain at least one capital character'),
         ]);
 
-        return $this->add(field: $field, name: 'containsCapitalLetter', rule: $extra + ['rule' => ['custom', '/[A-Z]/']]);
+        return $this->add(
+            field: $field,
+            name: 'containsCapitalLetter',
+            rule: $extra + ['rule' => ['custom', '/[A-Z]/']],
+        );
     }
 
     /**
@@ -88,7 +92,11 @@ class Validator extends CakeValidator
             'message' => $message ?: __d('cake/essentials', 'It must contain at least one lowercase character'),
         ]);
 
-        return $this->add(field: $field, name: 'containsLowercaseLetter', rule: $extra + ['rule' => ['custom', '/[a-z]/']]);
+        return $this->add(
+            field: $field,
+            name: 'containsLowercaseLetter',
+            rule: $extra + ['rule' => ['custom', '/[a-z]/']],
+        );
     }
 
     /**
@@ -110,7 +118,7 @@ class Validator extends CakeValidator
         $defaultProvider = $this->getProvider('default');
 
         return $this->add(field: $field, name: 'dateOrDateTime', rule: $extra + [
-            'rule' => static fn(string $value): bool => $defaultProvider::date($value) || $defaultProvider::dateTime($value),
+            'rule' => static fn(string $value): bool => $defaultProvider::date($value) || $defaultProvider::datetime($value),
         ]);
     }
 
@@ -129,7 +137,11 @@ class Validator extends CakeValidator
             'message' => $message ?: __d('cake/essentials', 'It must begin with a capital letter'),
         ]);
 
-        return $this->add(field: $field, name: 'firstLetterCapitalized', rule: $extra + ['rule' => ['custom', '/^\p{Lu}/u']]);
+        return $this->add(
+            field: $field,
+            name: 'firstLetterCapitalized',
+            rule: $extra + ['rule' => ['custom', '/^\p{Lu}/u']],
+        );
     }
 
     /**
@@ -336,6 +348,8 @@ class Validator extends CakeValidator
     /**
      * Validates that the specified field contains a valid person name.
      *
+     * Only the first failed rule is reported for the field. The other rules of the validator are not affected.
+     *
      * @param string $field The name of the field to be validated.
      * @param string|null $message An optional custom validation failure message.
      * @param \Closure|string|null $when Conditions specifying when this rule should be applied.
@@ -348,19 +362,24 @@ class Validator extends CakeValidator
             'message' => $message ?: __d('cake/essentials', 'It must be a valid person name'),
         ]);
 
-        return $this
+        $stopOnFailure = $this->_stopOnFailure;
+
+        $minLength = 2;
+        $maxLength = 40;
+
+        $this
             ->setStopOnFailure()
             ->noStartOrEndSpace(field: $field, message: $message, when: $when)
             ->minLength(
                 field: $field,
-                min: 2,
-                message: $message ?: __d('cake/essentials', 'It must be at least {0} characters long', 2),
+                min: $minLength,
+                message: $message ?: __d('cake/essentials', 'It must be at least {0} characters long', $minLength),
                 when: $when,
             )
             ->maxLength(
                 field: $field,
-                max: 40,
-                message: $message ?: __d('cake/essentials', 'It must be at a maximum of {0} characters long', 40),
+                max: $maxLength,
+                message: $message ?: __d('cake/essentials', 'It must be at a maximum of {0} characters long', $maxLength),
                 when: $when,
             )
             ->firstLetterCapitalized(field: $field, message: $message, when: $when)
@@ -378,6 +397,8 @@ class Validator extends CakeValidator
                     '/^(?=(?:.*[A-ZÀÈÉÌÒÙa-zàèéìòù]){2,})(?:O\' ?)?[A-ZÀÈÉÌÒÙ][a-zàèéìòù]*(?:[ \'\-][A-ZÀÈÉÌÒÙ][a-zàèéìòù]*)*$/u',
                 ],
             ]);
+
+        return $this->setStopOnFailure($stopOnFailure);
     }
 
     /**
@@ -411,6 +432,8 @@ class Validator extends CakeValidator
      *   and ordinary spaces. The character `<`, control and invisible characters, non-standard spaces and
      *   any other symbol (such as emojis) are not allowed.
      *
+     * Only the first failed rule is reported for the field. The other rules of the validator are not affected.
+     *
      * @param string $field The name of the field to be validated.
      * @param string|null $message An optional custom validation failure message.
      * @param \Closure|string|null $when Conditions specifying when this rule should be applied.
@@ -427,13 +450,17 @@ class Validator extends CakeValidator
             'message' => $message ?: __d('cake/essentials', 'It must begin with a capital letter or a number'),
         ]);
 
-        return $this
+        $stopOnFailure = $this->_stopOnFailure;
+
+        $minLength = 3;
+
+        $this
             ->setStopOnFailure()
             ->noStartOrEndSpace(field: $field, message: $message, when: $when)
             ->minLength(
                 field: $field,
-                min: 3,
-                message: $message ?: __d('cake/essentials', 'It must be at least {0} characters long', 3),
+                min: $minLength,
+                message: $message ?: __d('cake/essentials', 'It must be at least {0} characters long', $minLength),
                 when: $when,
             )
             ->add(field: $field, name: 'startsWithCapitalLetterOrNumber', rule: $startExtra + [
@@ -446,6 +473,8 @@ class Validator extends CakeValidator
             ->add(field: $field, name: 'title', rule: $extra + [
                 'rule' => ['custom', '/^(?!.*<)(?=(?:.*?(?![ªº])\p{L}){2})[\p{L}\p{N}\p{P}\p{Sc}\p{Sm}° ]+(?<!\.)\z/u'],
             ]);
+
+        return $this->setStopOnFailure($stopOnFailure);
     }
 
     /**

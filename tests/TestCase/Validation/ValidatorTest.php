@@ -580,6 +580,51 @@ class ValidatorTest extends TestCase
     }
 
     /**
+     * Tests that `personName()` and `title()` report only the first failed rule of the field.
+     *
+     * @param string $method
+     *
+     * @link \Cake\Essentials\Validation\Validator::personName()
+     * @link \Cake\Essentials\Validation\Validator::title()
+     */
+    #[Test]
+    #[TestWith(['personName'])]
+    #[TestWith(['title'])]
+    public function testPersonNameAndTitleStopAtFirstFailure(string $method): void
+    {
+        $this->Validator->{$method}('name');
+
+        $result = $this->Validator->validate(['name' => ' a']);
+        $this->assertSame(['noStartOrEndSpace'], array_keys($result['name']));
+    }
+
+    /**
+     * Tests that `personName()` and `title()` do not change how the rules added afterwards are applied.
+     *
+     * @param string $method
+     * @param bool $stopOnFailure
+     * @param list<string> $expectedRules
+     *
+     * @link \Cake\Essentials\Validation\Validator::personName()
+     * @link \Cake\Essentials\Validation\Validator::title()
+     */
+    #[Test]
+    #[TestWith(['personName', false, ['minLength', 'containsDigit', 'containsCapitalLetter', 'notAlphaNumeric']])]
+    #[TestWith(['title', false, ['minLength', 'containsDigit', 'containsCapitalLetter', 'notAlphaNumeric']])]
+    #[TestWith(['personName', true, ['minLength']])]
+    #[TestWith(['title', true, ['minLength']])]
+    public function testPersonNameAndTitleDoNotAffectOtherRules(string $method, bool $stopOnFailure, array $expectedRules): void
+    {
+        $this->Validator->setStopOnFailure($stopOnFailure);
+        $this->Validator->{$method}('name');
+        $this->Validator->validPassword('password');
+
+        $result = $this->Validator->validate(['name' => 'Mark', 'password' => 'abc']);
+        $this->assertSame(['password'], array_keys($result));
+        $this->assertSame($expectedRules, array_keys($result['password']));
+    }
+
+    /**
      * @link \Cake\Essentials\Validation\Validator::slug()
      */
     #[Test]
